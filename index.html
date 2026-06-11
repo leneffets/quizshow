@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#2557d6">
+    <meta name="description" content="Eine installierbare Quiz-Show-App zum Spielen, Bearbeiten und Teilen von Quizfragen.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Quiz Show">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Quiz Show</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icons/icon-180.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Quiz Show</p>
+          <h1 id="quizTitle">Quiz wird geladen...</h1>
+          <p id="quizDescription" class="description"></p>
+        </div>
+        <label class="theme-control">
+          <span>Theme</span>
+          <select id="themeSelect" aria-label="Theme auswählen">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </header>
+
+      <main class="layout">
+        <section class="quiz-panel" aria-live="polite">
+          <div id="noticeArea" class="notice-area" aria-live="polite"></div>
+
+          <div class="progress-wrap" aria-label="Quiz-Fortschritt">
+            <div class="progress-meta">
+              <span id="progressText">0 / 0</span>
+              <span id="scoreBadge" class="score-badge">0 richtig</span>
+            </div>
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <section id="startScreen" class="screen active">
+            <div class="stage-card">
+              <p class="screen-kicker">Bereit?</p>
+              <h2 id="startTitle">Quiz starten</h2>
+              <p id="startSummary"></p>
+              <div class="actions">
+                <button id="startBtn" class="primary">Quiz starten</button>
+                <button id="resetBtnTop" class="secondary">Zurücksetzen</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="questionScreen" class="screen">
+            <div class="question-head">
+              <span id="questionCounter" class="pill">Frage 1</span>
+              <h2 id="questionText"></h2>
+            </div>
+            <div id="answersList" class="answers"></div>
+            <div id="feedbackBox" class="feedback" hidden></div>
+            <div class="actions">
+              <button id="nextBtn" class="primary" disabled>Nächste Frage</button>
+              <button id="resetBtnQuestion" class="secondary">Zurücksetzen</button>
+            </div>
+          </section>
+
+          <section id="resultScreen" class="screen">
+            <div class="stage-card result-card">
+              <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+              <p class="screen-kicker">Ergebnis</p>
+              <h2 id="resultTitle">Geschafft</h2>
+              <div id="resultScore" class="result-score">0 / 0</div>
+              <p id="resultMessage"></p>
+              <div class="actions">
+                <button id="replayBtn" class="primary">Nochmal spielen</button>
+                <button id="exportJsonBtn" class="secondary">JSON exportieren</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <aside class="editor-panel">
+          <details class="data-details">
+            <summary>
+              <span>
+                <span class="eyebrow">Verwaltung</span>
+                <strong>Quizdaten bearbeiten und exportieren</strong>
+              </span>
+              <span id="saveStatus" class="save-status">Gespeichert</span>
+            </summary>
+            <div class="editor-head">
+              <div>
+                <h2>Quizdaten</h2>
+              </div>
+            </div>
+
+            <section class="ai-panel" aria-labelledby="aiTitle">
+              <div>
+                <h2 id="aiTitle">Neue Fragen erzeugen</h2>
+                <p>Der API-Key wird lokal in diesem Browser gespeichert. Verwende hier nur einen persönlichen OpenRouter-Key.</p>
+              </div>
+              <div class="ai-grid">
+                <label>
+                  <span>OpenRouter API-Key</span>
+                  <input id="openRouterKey" type="password" autocomplete="off" placeholder="sk-or-...">
+                </label>
+                <label>
+                  <span>Modell</span>
+                  <input id="openRouterModel" type="text" autocomplete="off" value="openai/gpt-4o-mini">
+                </label>
+                <label>
+                  <span>Anzahl</span>
+                  <input id="questionCount" type="number" min="1" max="30" value="3">
+                </label>
+              </div>
+              <fieldset class="mode-options">
+                <legend>Was soll mit den neuen Fragen passieren?</legend>
+                <label class="mode-option">
+                  <input type="radio" name="generationMode" value="append" checked>
+                  <span>
+                    <strong>Anhängen</strong>
+                    <small>Neue Fragen werden zum bestehenden Quiz hinzugefügt.</small>
+                  </span>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="generationMode" value="replace">
+                  <span>
+                    <strong>Überschreiben</strong>
+                    <small>Die bestehende Fragenliste wird ersetzt.</small>
+                  </span>
+                </label>
+              </fieldset>
+              <div class="editor-actions">
+                <button id="generateQuestionsBtn" class="primary">Neue Fragen erzeugen</button>
+              </div>
+              <p id="aiStatus" class="ai-status" role="status" aria-live="polite"></p>
+            </section>
+
+            <textarea id="jsonEditor" spellcheck="false" aria-label="Quiz JSON bearbeiten"></textarea>
+            <div class="editor-actions">
+              <button id="copyJsonBtn" class="secondary">JSON kopieren</button>
+              <button id="loadJsonBtn" class="secondary">JSON aus Feld laden</button>
+              <button id="copyBase64Btn" class="secondary">Base64 kopieren</button>
+              <button id="copyShareUrlBtn" class="secondary">Share-URL kopieren</button>
+              <button id="resetBtnEditor" class="danger">Zurücksetzen</button>
+            </div>
+          </details>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
